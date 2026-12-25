@@ -105,10 +105,10 @@ def apply_preset(name):
 
 
 PRESET_HELP = {
-    "Standardfall": "Ohne Rutschen (α=0,50, ε=0,10, 500 Episoden) reproduziert dieses Setting Sutton & Bartos klassisches Cliff-Walking-Beispiel: SARSA lernt eine sichere Route weit von der Klippe, Q-Learning die riskante direkte Route entlang der Klippe - und bekommt dafür während des Trainings spürbar weniger Ertrag.",
-    "Mit Rutsch-Risiko": "Rutschen 0,10: die Umgebung selbst ist jetzt schon riskant. SARSAs Vorteil dreht sich teilweise um - im Mittel über 20 Seeds stürzt es zwar weiterhin seltener ab (93 gegen 126 Abstürze; im hier gezeigten Lauf mit Seed 0 nicht: 109 gegen 101), der Umweg kostet aber mehr Schritte, als die vermiedenen Stürze einsparen.",
+    "Standardfall": "Ohne Rutschen (α=0,50, ε=0,10, 500 Episoden) zeigt dieses Setting den Kontrast aus Sutton & Bartos Cliff-Walking-Beispiel (hier auf kleinerem Raster, mit γ=0,95 und Zielprämie): SARSA lernt eine sichere Route weit von der Klippe, Q-Learning die riskante direkte Route entlang der Klippe - und bekommt dafür während des Trainings spürbar weniger Ertrag.",
+    "Mit Rutsch-Risiko": "Rutschen 0,10: die Umgebung selbst ist jetzt schon riskant. SARSAs Vorteil dreht sich teilweise um - im Mittel über 20 Seeds stürzt es zwar weiterhin seltener ab (93 gegen 126 Abstürze; im hier gezeigten Lauf mit Seed 0 nicht: 109 gegen 101), im Ertrag liegt es im Mittel aber nicht mehr vorn (−33,8 gegen −29,4, innerhalb der Streuung).",
     "Kaum Exploration": "ε=0,01: kaum Unterschied zwischen SARSA und Q-Learning - mit wenig Exploration ist das Risiko durch die eigene Verhaltenspolitik gering, der Kontrast verschwindet fast.",
     "Stark explorativ": "ε=0,30: der Unterschied wird extrem - Q-Learnings riskante Route in Kombination mit sehr viel zufälligem Verhalten führt zu deutlich mehr Abstürzen als bei SARSA.",
-    "Niedrige Lernrate": "α=0,05: beide Verfahren lernen langsamer, der qualitative Unterschied (SARSA sicherer, Q-Learning direkter) bleibt aber erhalten.",
+    "Niedrige Lernrate": "α=0,05: im Mittel über 20 Seeds stürzen beide in 500 Episoden häufiger ab als bei α=0,50, SARSA bleibt sicherer und Q-Learning direkter.",
     "Großes Raster": "6×12-Raster (72 States, 1000 Episoden): derselbe Kontrast auf einem größeren Problem.",
 }

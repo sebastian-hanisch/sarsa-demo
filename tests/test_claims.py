@@ -6,7 +6,7 @@ import pytest
 
 import sa_constants as C
 import sa_evaluation as E
-from sa_grid import EAST
+from sa_grid import EAST, step
 
 
 def _east_cells(grid, policy):
@@ -53,3 +53,19 @@ def test_slip_experiment():
     assert r0["sarsa"]["falls_mean"] < r0["qlearning"]["falls_mean"]          # ... und stuerzt seltener ab
     assert r_last["sarsa"]["steady"]["mean"] < r_last["qlearning"]["steady"]["mean"]  # bei starkem Rutschen dreht sich der Ertrag um
     assert r_last["sarsa"]["falls_mean"] > r_last["qlearning"]["falls_mean"]          # ... und SARSA verliert auch den Sicherheitsvorsprung
+
+
+def test_greedy_route_reaches_goal():
+    """README und App: nach dem Training (Standardwerte, 20 Seeds) erreicht Q-Learnings gierige Route immer das Ziel, SARSAs in 5 Seeds nicht."""
+    reached = {m: 0 for m in C.METHODS}
+    for seed in range(C.EXP_SEEDS):
+        a = E.analyse(E.Settings(seed=seed))
+        for m in C.METHODS:
+            s, seen = a.grid.state_of(a.grid.start), set()
+            while s not in seen:
+                seen.add(s)
+                s, _, done = step(a.grid, s, int(a.policy[m][s]), np.random.default_rng(0))
+                if done:
+                    reached[m] += 1
+                    break
+    assert reached == {"qlearning": 20, "sarsa": 15}

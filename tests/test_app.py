@@ -98,3 +98,11 @@ def test_footer_and_grenzen_are_present():
     at = _run()
     assert any("Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net)" in c.value for c in at.caption)
     assert any("Wo die Annahmen enden" in s.value for s in at.subheader)
+
+
+def test_safer_only_verdict_does_not_blame_slipping_when_there_is_none():
+    """Ohne Rutschen darf die Meldung den knappen Ertragsunterschied nicht dem Rutschen zuschreiben."""
+    at = _run(alpha_slider=0.2, epsilon_slider=0.02)
+    _ok(at)
+    text = next(w.value for w in at.warning if "seltener ab" in w.value)
+    assert "nicht mehr" in text and "Rutsch" not in text

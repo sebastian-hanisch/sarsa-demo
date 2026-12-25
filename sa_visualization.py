@@ -65,7 +65,7 @@ def build_grid(grid, V, policy=None):
 
 
 def build_learning_curves(returns, window=20):
-    """Ertrag je Episode (gleitender Durchschnitt) fuer beide Verfahren uebereinander - wie Sutton & Barto, Abbildung 6.4."""
+    """Ertrag je Episode (gleitender Durchschnitt) fuer beide Verfahren uebereinander - wie in Sutton & Barto, Beispiel 6.6."""
     fig = go.Figure()
     for m in C.METHODS:
         y = np.asarray(returns[m], dtype=float)

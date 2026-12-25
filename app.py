@@ -78,7 +78,7 @@ with st.expander("So unterscheiden sich SARSA und Q-Learning", expanded=True):
 1. **Dieselbe Verhaltenspolitik.** Beide Verfahren handeln epsilon-gierig: mit Wahrscheinlichkeit $\varepsilon$ zufällig, sonst die aktuell beste Aktion. Anders als bei Q-Learning (Stück 3) bleibt $\varepsilon$ hier **konstant** - kein Zerfall gegen null, sonst würde der Unterschied am Ende verschwinden.
 2. **SARSA-Update (on-policy):** $Q(s,a) \leftarrow Q(s,a) + \alpha\big(r + \gamma\,Q(s',a') - Q(s,a)\big)$, wobei $a'$ die Aktion ist, die die Verhaltenspolitik im Folgezustand **tatsächlich wählt**.
 3. **Q-Learning-Update (off-policy):** $Q(s,a) \leftarrow Q(s,a) + \alpha\big(r + \gamma\,\max_{a'} Q(s',a') - Q(s,a)\big)$ - das Ziel ignoriert, was als nächstes wirklich getan wird.
-4. **Die Folge:** SARSAs Ziel "weiß", dass in der Nähe der Klippe auch mal eine zufällige (gefährliche) Aktion passieren kann, und lernt deshalb, dieser Nähe auszuweichen. Q-Learnings Ziel unterstellt immer optimales Verhalten und ignoriert dieses Risiko - die gelernte Policy ist optimal, solange man sich daran hält, aber riskant, solange man noch (epsilon-gierig) explorieren muss.
+4. **Die Folge:** SARSAs Ziel "weiß", dass in der Nähe der Klippe auch mal eine zufällige (gefährliche) Aktion passieren kann, und lernt deshalb, dieser Nähe auszuweichen. Q-Learnings Ziel unterstellt, dass danach immer gierig gehandelt wird, und ignoriert dieses Risiko - die gierige Route ist kurz, aber riskant, solange man noch (epsilon-gierig) explorieren muss.
         """
     )
 
@@ -141,9 +141,11 @@ kind = verdict_kind(a.steady["sarsa"], a.steady["qlearning"], a.total_falls["sar
 ret_txt = f"Ertrag {de(a.steady['sarsa'],1)} gegen {de(a.steady['qlearning'],1)}"
 fall_txt = f"Abstürze {a.total_falls['sarsa']} gegen {a.total_falls['qlearning']}"
 if kind == "both":
-    st.success(f"✅ SARSA bekommt hier mehr Ertrag ({de(a.steady['sarsa'],1)} gegen {de(a.steady['qlearning'],1)}) UND stürzt seltener ab ({a.total_falls['sarsa']} gegen {a.total_falls['qlearning']}) - der klassische Sutton/Barto-Befund. SARSAs Policy hält sich in {east_sa} von {grid.cols-1} Zellen direkt an der Klippe an Osten, Q-Learnings Policy in {east_ql} von {grid.cols-1}.")
+    st.success(f"✅ SARSA bekommt hier mehr Ertrag ({de(a.steady['sarsa'],1)} gegen {de(a.steady['qlearning'],1)}) UND stürzt seltener ab ({a.total_falls['sarsa']} gegen {a.total_falls['qlearning']}) - der klassische Sutton/Barto-Befund. SARSAs Policy wählt in {east_sa} von {grid.cols-1} Zellen direkt über der Klippe „Osten“, Q-Learnings Policy in {east_ql} von {grid.cols-1}.")
 elif kind == "safer_only":
-    st.warning(f"⚠️ SARSA stürzt zwar seltener ab ({a.total_falls['sarsa']} gegen {a.total_falls['qlearning']}), bekommt aber **nicht mehr** Ertrag ({de(a.steady['sarsa'],1)} gegen {de(a.steady['qlearning'],1)}) - der Umweg von der Klippe weg kostet hier mehr Schritte, als die vermiedenen Abstürze einsparen. Das ist KEIN Widerspruch zu Sutton & Barto, sondern ein Effekt des Rutschens (siehe Experiment 3): ohne Rutschen (Preset \"Standardfall\") kippt das Ergebnis zugunsten von SARSA.")
+    why = ("In Experiment 3 (Standardwerte, 20 Seeds) liegt SARSA bei Rutschen von 0,05 bis 0,30 im Ertrag im Mittel nicht mehr vorn." if settings.slip > 0
+           else "Ein einzelner Seed streut; bei wenig Exploration ist der Unterschied klein (siehe Experiment 1).")
+    st.warning(f"⚠️ SARSA stürzt zwar seltener ab ({a.total_falls['sarsa']} gegen {a.total_falls['qlearning']}), bekommt aber **nicht mehr** Ertrag ({de(a.steady['sarsa'],1)} gegen {de(a.steady['qlearning'],1)}). {why}")
 elif kind == "return_only":
     st.warning(f"⚠️ SARSA bekommt hier zwar mehr Ertrag ({de(a.steady['sarsa'],1)} gegen {de(a.steady['qlearning'],1)}), stürzt aber **nicht seltener** ab ({a.total_falls['sarsa']} gegen {a.total_falls['qlearning']}) - der Sicherheitsvorsprung ist bei dieser Einstellung nicht erkennbar (bei wenig Exploration oder Rutschen fällt der Unterschied klein aus; ein einzelner Seed streut, siehe die Experimente).")
 else:
@@ -155,7 +157,8 @@ with g1:
 with g2:
     st.markdown("##### SARSA: gelernte Policy")
     st.plotly_chart(build_grid(grid, a.Q["sarsa"].max(axis=1), a.policy["sarsa"]), width="stretch", key="grid_sa")
-st.caption("Farbe/Zahl: gelernter Schätzwert max Q(s,·). Pfeile: die gierige Aktion nach dem Training.")
+st.caption("Farbe/Zahl: gelernter Schätzwert max Q(s,·). Pfeile: die gierige Aktion nach dem Training. Die gierige Route muss nach dem Training nicht am Ziel ankommen: "
+           "bei den Standardwerten endet SARSAs Route in 5 von 20 Seeds in einer Wand oder Schleife (Q-Learning: in keinem).")
 
 st.markdown("---")
 
@@ -173,7 +176,7 @@ if st.session_state.get("epsilon_on"):
     lo, hi = ee["rows"][0], ee["rows"][-1]
     st.warning(
         f"**Befund:** Bei kaum Exploration (ε={de(lo['epsilon'],2)}) ist der Unterschied klein (SARSA {de(lo['sarsa']['steady']['mean'],1)} gegen Q-Learning {de(lo['qlearning']['steady']['mean'],1)}); bei starker Exploration (ε={de(hi['epsilon'],2)}) "
-        f"wird er groß (SARSA {de(hi['sarsa']['steady']['mean'],1)} gegen Q-Learning {de(hi['qlearning']['steady']['mean'],1)}) - **der ganze Unterschied entsteht durch Exploration selbst**, nicht durch die Lernrate oder das Raster."
+        f"wird er groß (SARSA {de(hi['sarsa']['steady']['mean'],1)} gegen Q-Learning {de(hi['qlearning']['steady']['mean'],1)}) - **der Unterschied entsteht durch die Exploration**: ohne sie (ε=0) sind beide Verfahren identisch."
     )
 
 st.markdown("---")
@@ -185,7 +188,8 @@ if st.button("Lernraten durchrechnen", key="alpha_start"):
 if st.session_state.get("alpha_on"):
     al = _alpha_exp(Settings())
     st.plotly_chart(build_alpha(al), width="stretch", key="alpha_chart")
-    st.warning("**Befund:** Der qualitative Unterschied (SARSA sicherer und ertragreicher) bleibt über alle gemessenen Lernraten erhalten - die Lernrate verändert nur, wie schnell beide Verfahren dorthin konvergieren, nicht die Rangfolge.")
+    st.warning(f"**Befund:** SARSA liegt bei allen {len(al['rows'])} gemessenen Lernraten vorn (mehr Ertrag, weniger Abstürze). Die Höhe hängt aber von α ab: SARSAs Ertrag reicht nach {C.DEFAULT_EPISODES} Episoden von "
+               f"{de(min(r['sarsa']['steady']['mean'] for r in al['rows']),1)} bis {de(max(r['sarsa']['steady']['mean'] for r in al['rows']),1)}.")
 
 st.markdown("---")
 
@@ -203,9 +207,9 @@ if st.session_state.get("slip_on"):
     sarsa_falls_less_at_end = r_last["sarsa"]["falls_mean"] < r_last["qlearning"]["falls_mean"]
     st.warning(
         f"**Befund:** Ohne Rutschen ({de(r0['slip'],2)}) gewinnt SARSA klar in Ertrag UND Abstürzen (Ertrag {de(r0['sarsa']['steady']['mean'],1)} gegen {de(r0['qlearning']['steady']['mean'],1)}; Abstürze {de(r0['sarsa']['falls_mean'],0)} gegen {de(r0['qlearning']['falls_mean'],0)}). "
-        f"Mit wachsendem Rutschen dreht sich zuerst der ERTRAGS-Vergleich um (schon ab ~0,05 liegt Q-Learning vorn) - und bei starkem Rutschen ({de(r_last['slip'],2)}) verliert SARSA sogar seinen Sicherheitsvorsprung: es stürzt dann "
+        f"Mit wachsendem Rutschen dreht sich zuerst der ERTRAGS-Vergleich um (bei 0,05 und 0,10 liegen beide noch innerhalb der Streuung, ab 0,20 liegt Q-Learning klar vorn) - und bei starkem Rutschen ({de(r_last['slip'],2)}) verliert SARSA sogar seinen Sicherheitsvorsprung: es stürzt dann "
         + ("**immer noch seltener** ab" if sarsa_falls_less_at_end else f"**genauso oft oder häufiger** ab ({de(r_last['sarsa']['falls_mean'],0)} gegen {de(r_last['qlearning']['falls_mean'],0)})")
-        + " als Q-Learning. Der ganze Vorteil von SARSA gilt also nur, solange die Umgebung selbst nicht schon riskant ist - keiner der beiden Effekte (Ertrag, Sicherheit) ist eine feste Eigenschaft des Verfahrens."
+        + " als Q-Learning. Der Ertragsvorteil zeigt sich in dieser Messung nur ohne Rutschen, der Sicherheitsvorsprung bis 0,10 - keiner der beiden Effekte ist eine feste Eigenschaft des Verfahrens."
     )
 
 st.markdown("---")
@@ -217,8 +221,8 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Konstante, dauerhafte Exploration** | Zerfällt Epsilon gegen null (wie bei Q-Learning, Stück 3), konvergieren SARSA und Q-Learning auf DIESELBE Policy - der ganze Unterschied verschwindet. | - |
-| **Die Umgebung selbst ist (noch) nicht riskant** | Kommt schon Rutschen hinzu, kostet SARSAs zusätzlicher Sicherheitsabstand mehr Schritte, als er an vermiedenen Abstürzen einspart - bei starkem Rutschen stürzt SARSA sogar nicht mehr seltener ab als Q-Learning (gemessen, Experiment 3). Weder der Ertragsvorteil noch der Sicherheitsvorteil sind feste Eigenschaften des Verfahrens. | - |
+| **Konstante, dauerhafte Exploration** | Zerfällt Epsilon gegen null, während jede Aktion weiter unendlich oft probiert wird, und sinken auch die Lernraten, konvergieren beide gegen optimale Werte (Singh u. a. 2000; Sutton & Barto, Abschnitt 6.4) - der Unterschied verschwindet. | - |
+| **Die Umgebung selbst ist (noch) nicht riskant** | Kommt Rutschen hinzu, liegt SARSA im Ertrag nicht mehr vorn (bei 0,05 und 0,10 innerhalb der Streuung, ab 0,20 klar dahinter), und bei 0,30 stürzt es häufiger ab als Q-Learning (Experiment 3). Weder der Ertragsvorteil noch der Sicherheitsvorteil sind feste Eigenschaften des Verfahrens. | - |
 | **Endlich viele States und Actions (Tabelle)** | Ein sehr großes oder stetiges Raster macht eine dichte Q-Tabelle unhandlich - für beide Verfahren gleichermaßen. | Funktionsapproximation / DQN (Stück 6) |
 | **Jede Erfahrung wird nur einmal genutzt, dann verworfen** | Teuer gesammelte Erfahrung wird nicht wiederverwendet - für beide Verfahren gleichermaßen. | Dyna-Q (Stück 5) |
 """

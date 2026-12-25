@@ -1,5 +1,5 @@
 """Das Vehikel: derselbe Lagerroboter auf demselben Raster wie in `value-iteration-demo`/`q-learning-demo` (Cliff-Walking-Vorlage, Sutton & Barto 2018,
-Beispiel 6.6, dort auch das Kontrast-Beispiel SARSA gegen Q-Learning, Beispiel 6.6/Abbildung 6.4) - Start unten links, Packstation (Ziel) unten rechts,
+Beispiel 6.6, dort der Kontrast SARSA gegen Q-Learning) - Start unten links, Packstation (Ziel) unten rechts,
 dazwischen in der untersten Zeile eine Klippe. Der Agent sieht nur einzelne Übergänge aus `step`, nie das Modell (`build_model` existiert nur für die
 Referenzlösung/Gegenprobe)."""
 

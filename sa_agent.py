@@ -38,7 +38,7 @@ def update_sarsa(Q, s, a, r, s_next, a_next, done, alpha, gamma):
 
 def run_episode(grid, Q, method, epsilon, alpha, rng, max_steps=C.MAX_STEPS_PER_EPISODE):
     """Beide Verfahren waehlen JEDEN Schritt dieselbe epsilon-gierige Folgeaktion (identische RNG-Ziehungsreihenfolge bei gleichem Seed) - nur das
-    TD-Ziel unterscheidet sich. Rueckgabe: Ertrag, Schrittzahl, Zahl der Klippen-Abstuerze in dieser Episode."""
+    TD-Ziel unterscheidet sich. Die Folgeaktion wird vor dem Update gewaehlt; beim Q-Learning weicht das vom Lehrbuch nur bei s_next == s ab (Wand oder Sturz vom Startfeld). Rueckgabe: Ertrag, Schrittzahl, Zahl der Klippen-Abstuerze in dieser Episode."""
     s = grid.state_of(grid.start)
     a = choose_action(Q, s, epsilon, rng)
     total_reward, steps, falls = 0.0, 0, 0

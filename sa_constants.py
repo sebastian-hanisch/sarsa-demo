@@ -1,6 +1,6 @@
 """Konstanten der Demo "SARSA" (Stück 4 der Reinforcement-Learning-Linie): dasselbe Raster wie `q-learning-demo`/`value-iteration-demo`, dazu die
 Lernparameter. Anders als bei Q-Learning ist der Standard-Epsilon-Zerfall hier 0 (konstant explorativ) - der Kontrast SARSA gegen Q-Learning
-(Sutton & Barto 2018, Beispiel 6.6/Abbildung 6.4) braucht dauerhafte, nicht gegen null fallende Exploration."""
+(Sutton & Barto 2018, Beispiel 6.6) braucht dauerhafte, nicht gegen null fallende Exploration."""
 
 EPS = 1e-9
 SEED_MAX = 999999
@@ -12,8 +12,8 @@ GOAL_REWARD = 10.0
 
 ROWS_MIN, ROWS_MAX, DEFAULT_ROWS = 3, 6, 4
 COLS_MIN, COLS_MAX, DEFAULT_COLS = 4, 12, 8
-# DEFAULT_SLIP=0 weicht bewusst von value-iteration-demo/q-learning-demo (0,10) ab: nur ohne Rutschen reproduziert der Kontrast SARSA/Q-Learning
-# exakt Sutton & Bartos klassisches Cliff-Walking-Beispiel (Abbildung 6.4). Mit Rutschen dreht sich der Ertragsvergleich teilweise um (gemessen,
+# DEFAULT_SLIP=0 weicht bewusst von value-iteration-demo/q-learning-demo (0,10) ab: ohne Rutschen zeigt sich der Kontrast SARSA/Q-Learning
+# aus Sutton & Bartos Cliff-Walking-Beispiel 6.6 (dort 4x12, undiskontiert, ohne Zielpraemie; hier nur angelehnt). Mit Rutschen dreht sich der Ertragsvergleich teilweise um (gemessen,
 # siehe README) - das ist ein eigener, zusaetzlicher Befund dieser Demo, kein Widerspruch.
 SLIP_MIN, SLIP_MAX, SLIP_STEP, DEFAULT_SLIP = 0.0, 0.30, 0.02, 0.0
 GAMMA_MIN, GAMMA_MAX, GAMMA_STEP, DEFAULT_GAMMA = 0.80, 0.99, 0.01, 0.95
