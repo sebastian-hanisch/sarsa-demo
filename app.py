@@ -66,6 +66,19 @@ Der klassische Unterschied (Sutton & Barto 2018): SARSA lernt eine **sicherere**
 Schätzung einpreist - Q-Learning lernt die **riskantere**, direkte Route und stürzt während des Trainings häufiger ab. Alle Daten sind erzeugt.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/klippenweg-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter lernt den Weg zur Packstation durch Ausprobieren und führt für jedes Feld und jede Richtung eine Note. Dabei wählt er manchmal absichtlich eine zufällige Richtung. Am Abgrund kann so ein Schritt zum Absturz führen.
+
+Zwei Verfahren schreiben ihre Noten verschieden. SARSA rechnet mit dem Schritt, der wirklich folgt, auch wenn er zufällig ist. Q-Lernen rechnet mit dem besten Schritt. Auf griffigem Boden merkt sich SARSA so eher den Umweg mit Abstand und Q-Lernen eher den knappen Weg. Auf rutschigem Boden hält auch Q-Lernen Abstand, und SARSA ist nicht mehr von vornherein im Vorteil.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/klippenweg-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Viertes Stück (Kontrast) der **Reinforcement-Learning-Linie** der \"Konzepte\"-Reihe: derselbe Nachfolger von Q-Learning (Stück 3), aber "
     "on-policy statt off-policy. **Bezug:** bei Epsilon = 0 sind SARSA und Q-Learning identisch (strukturell geprüft) - der ganze Unterschied "
@@ -232,6 +245,23 @@ st.caption("Die Linie: Bandit → Value Iteration und Policy Iteration → Q-Lea
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/klippenweg-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Raster mit Klippe: Zustände $s$ (Felder), Aktionen $a$ (vier Richtungen), Rewards $r$ und Folgezustand $s'$. Gesucht ist eine Tabelle $Q(s,a)$, die allein aus beobachteten Übergängen gelernt wird. SARSA und Q-Learning unterscheiden sich nur darin, welcher Wert des Folgezustands in das Lernziel eingeht.
+
+| Symbol | Bedeutung |
+|---|---|
+| $Q(s,a)$ | geschätzter abgezinster Ertrag, wenn man in Feld $s$ die Richtung $a$ wählt |
+| $r$, $s'$ | Reward und Folgezustand des Schritts |
+| $a'$ | die Aktion, die im Folgezustand wirklich gewählt und ausgeführt wird |
+| $\alpha$, $\gamma$ | Lernrate, Diskontfaktor |
+| $\varepsilon$ | Wahrscheinlichkeit für eine zufällige Aktion |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/klippenweg-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Das Modell** ist identisch zu `q-learning-demo`/`value-iteration-demo`. Beide Verfahren beobachten nur Übergänge $(s, a, r, s')$, nie das Modell selbst.
